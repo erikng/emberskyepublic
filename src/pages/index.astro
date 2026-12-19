@@ -1,0 +1,81 @@
+---
+import Stickers from '../Stickers.astro'
+import '../page.css'
+const shapes=['unicorn','puppy','rainbow','star','paw']
+const letters=['#f44783','#ff902c','#935bf1','#17b3b8','#ec437a','#8660ed','#139ddd','#f64479','#f69027']
+let letter = 0
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="robots" content="noindex,nofollow,noarchive"/>
+    <title>Ember Skye</title>
+  </head>
+  <body>
+    <Stickers/>
+    <main>
+      <div class="decor" aria-hidden="true">
+        {['unicorn','puppy','rainbow','star','paw','paw','paw','paw'].map((name,i)=>
+          <svg class={'sticker s'+i} viewBox="0 0 220 220"><use href={'#'+name}/></svg>)}
+        {Array.from({length:14},(_,i)=><svg class="twinkle" style={`left:${[8,35,78,56,87,63,14,20,47,93,29,7,68,85][i]}%;top:${[27,15,19,24,64,76,73,16,67,33,64,50,11,77][i]}%;color:${letters[i%9]};width:${[26,14,22,24][i%4]}px;rotate:${(i*13)%40}deg`} viewBox="0 0 32 32"><path d="M16 0Q17 15 32 16Q17 17 16 32Q15 17 0 16Q15 15 16 0" fill="currentColor"/></svg>)}
+      </div>
+      <div class="title">
+        <h1 aria-label="Ember Skye">{['Ember','Skye'].map(word=><span aria-hidden="true">
+          {[...word].map(char=><b style={`color:${letters[letter]};rotate:${[-7,2,-3,4,8,-5,4,-7,6][letter++]}deg`}>{char}</b>)}
+        </span>)}</h1>
+        <p>A little warmth for everyone</p>
+      </div>
+      <div id="prints" aria-hidden="true"></div>
+      <button id="board" aria-label="Add a sticker. Tap anywhere or press Enter." type="button"></button>
+      <section aria-label="Stickers">
+        <p id="hint">Pick a sticker. Tap anywhere!</p>
+        <div class="tray">
+          {shapes.map((name,i)=>
+            <button type="button" class="pick" aria-label={name+' sticker'} title={name} aria-pressed={i===0} data-name={name}>
+              <svg viewBox="0 0 220 220" aria-hidden="true"><use href={'#'+name}/></svg>
+            </button>)}
+          <button id="undo" type="button" aria-label="Undo" title="Undo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h12a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button id="clear" type="button" aria-label="Clear stickers" title="Clear stickers" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7"/></svg></button>
+        </div>
+      </section>
+      <output aria-live="polite"></output>
+    </main>
+    <script is:inline>
+      const picks = document.querySelectorAll('.pick')
+      const board = document.querySelector('#board')
+      const prints = document.querySelector('#prints')
+      const undo = document.querySelector('#undo')
+      const clearAll = document.querySelector('#clear')
+      let current = picks[0]
+      for (const pick of picks) {
+        pick.onclick = () => {
+          current.setAttribute('aria-pressed','false')
+          current = pick
+          current.setAttribute('aria-pressed','true')
+        }
+      }
+      function update() {
+        const count = prints.childElementCount
+        clearAll.disabled = undo.disabled = !count
+        document.querySelector('output').textContent = count + (count===1?' sticker':' stickers')
+        document.querySelector('#hint').style.visibility = count?'hidden':'visible'
+      }
+      board.onclick = (event) => {
+        const sticker = current.firstElementChild.cloneNode(true)
+        const area = board.getBoundingClientRect()
+        const x = event.detail ? (event.clientX-area.left)/area.width : .12+Math.random()*.76
+        const y = event.detail ? (event.clientY-area.top)/area.height : .12+Math.random()*.56
+        sticker.setAttribute('class','sticker stamp')
+        Object.assign(sticker.style,{left:x*100+'%',top:y*100+'%',rotate:(Math.random()*56-28)+'deg'})
+        if (prints.childElementCount>=60) prints.firstElementChild.remove()
+        prints.append(sticker)
+        update()
+      }
+      undo.onclick = () => {prints.lastElementChild?.remove();update()}
+      clearAll.onclick = () => {prints.replaceChildren();update()}
+    </script>
+    <noscript><style>section,#board{display:none}</style></noscript>
+  </body>
+</html>
